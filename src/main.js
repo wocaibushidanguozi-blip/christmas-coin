@@ -9,7 +9,6 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ss=(a,b,x)=>{x=clamp((x-a)/(
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 $('#stage').append(renderer.domElement);
@@ -306,8 +305,8 @@ function advance(dt){
     const P=V(p.x,p.y,p.z);put(P,Q,ONE,c.locked?(up(q)>.3?1:up(q)<-.3?-1:0):0);}
   faceA.count=na;faceB.count=nb;edge.count=proxy.count=n;for(const m of[faceA,faceB,edge,proxy])m.instanceMatrix.needsUpdate=true
 }
-function size(){
-  const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+function size(){ // phones draw at their full 3x
+  const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,w*h<5e5?3:2));renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
   const s=renderer.getDrawingBufferSize(new THREE.Vector2());PX.value=s.y/2;
 }
 const draw=()=>renderer.render(scene,camera);
